@@ -20,23 +20,26 @@ The raw data alone couldn't answer *why* this was happening or *where* to interv
 
 The analysis moves through three layers, each building on the last:
 
-| Layer | Tool | What it answers |
-|---|---|---|
-| **1. Data Cleaning & EDA** | Python (pandas) | Is the data trustworthy? What patterns exist before asking business questions? |
-| **2. Business Analysis** | SQL (MySQL) | What are the exact numbers behind revenue, delivery, sellers, and customers? |
-| **3. Decision Dashboards** | Power BI | How does each stakeholder (executive / sales / ops) monitor this without writing a query? |
+| Layer                      | Tool            | What it answers                                                                           |
+| -------------------------- | --------------- | ------------------------------------------------------------------------------------------ |
+| **1. Data Cleaning & EDA** | Python (pandas) | Is the data trustworthy? What patterns exist before asking business questions?             |
+| **2. Business Analysis**   | SQL (MySQL)     | What are the exact numbers behind revenue, delivery, sellers, and customers?               |
+| **3. Decision Dashboards** | Power BI        | How does each stakeholder (executive / sales / ops) monitor this without writing a query?  |
 
-### 1. Data Cleaning & EDA (`/notebooks`)
+### 1. Data Cleaning & EDA (`/python`)
+
 - Loaded 9 raw CSVs (~1.45M rows), validated grain at every merge (order → order_items → products → reviews), and documented every row-count change.
 - Engineered delivery features: `late_deliveries`, `delivery_time_days`, `seller_processing_days`, `shipping_time_days`.
 - Ran a **point-biserial correlation** between delivery lateness and review score — this isn't just a bar chart association, it's a tested hypothesis (p < 0.05).
 - Identified the worst-performing sellers and categories by combining late-delivery rate with review score, not either metric alone.
 
 ### 2. SQL Business Analysis (`/sql`)
+
 - 28 queries across 4 files, using CTEs, window functions (`RANK`, `LAG`, running totals), and correct-grain aggregation to avoid double-counting revenue through the multi-row payments table.
 - Answers marketplace-ops-style questions: revenue growth trend, repeat customer rate, seller concentration, freight-cost-to-price ratio by category.
 
 ### 3. Power BI Dashboards (`/dashboards`)
+
 Three dashboards, each built for a different stakeholder — not three views of the same chart:
 
 - **Executive Overview** — single-screen business health snapshot for leadership.
@@ -62,18 +65,19 @@ Three dashboards, each built for a different stakeholder — not three views of 
 ## Dashboards
 
 ### Executive Overview
-![Executive Overview](assets/dashboard_1_executive.png)
+
+[![Executive Overview](https://github.com/krishrrathore/olist-sales-analytics-project/raw/main/dashboards/dashboard_1_executive.png)](/krishrrathore/olist-sales-analytics-project/blob/main/dashboards/dashboard_1_executive.png)
 *Single-screen view of revenue, orders, AOV, and delivery health for leadership.*
 
 ### Sales Performance
-![Sales Performance](assets/dashboard_2_sales.png)
+
+[![Sales Performance](https://github.com/krishrrathore/olist-sales-analytics-project/raw/main/dashboards/dashboard_2_sales.png)](/krishrrathore/olist-sales-analytics-project/blob/main/dashboards/dashboard_2_sales.png)
 *Year-over-year revenue trend, AOV by category, top sellers, and the review-vs-revenue relationship.*
 
 ### Customer Experience & Delivery
-![Customer Experience](assets/dashboard_3_customer.png)
-*Review score distribution, delivery days by review score, freight cost by category, and state-level delivery performance.*
 
-> **Note:** replace the placeholder images above with your own dashboard screenshots in `/assets` before pushing — see the checklist at the bottom of this file.
+[![Customer Experience](https://github.com/krishrrathore/olist-sales-analytics-project/raw/main/dashboards/dashboard_3_customer.png)](/krishrrathore/olist-sales-analytics-project/blob/main/dashboards/dashboard_3_customer.png)
+*Review score distribution, delivery days by review score, freight cost by category, and state-level delivery performance.*
 
 ---
 
@@ -97,7 +101,7 @@ Three dashboards, each built for a different stakeholder — not three views of 
 
 ```
 ├── README.md                          ← you are here
-├── notebooks/
+├── python/
 │   ├── 01_Data_Understanding.ipynb    ← dataset structure, quality checks
 │   └── 02_Data_Cleaning.ipynb         ← cleaning, feature engineering, EDA, statistical test
 ├── sql/
@@ -107,10 +111,11 @@ Three dashboards, each built for a different stakeholder — not three views of 
 │   ├── 03_Product_and_Seller_Analysis.sql
 │   ├── 04_Advanced_SQL_Insights.sql
 │   └── README.md                      ← SQL-layer detail and methodology notes
-├── dashboards/
-│   └── olist_dashboards.pbix
-└── assets/
-    └── (dashboard screenshots referenced above)
+└── dashboards/
+    ├── dashboard_1_executive.png
+    ├── dashboard_2_sales.png
+    ├── dashboard_3_customer.png
+    └── olist_dashboards.pbix
 ```
 
 ## Data Notes
@@ -127,10 +132,4 @@ Three dashboards, each built for a different stakeholder — not three views of 
 
 ---
 
-### Before pushing this repo, replace:
-- [ ] `assets/dashboard_1_executive.png`, `dashboard_2_sales.png`, `dashboard_3_customer.png` with your actual dashboard screenshots
-- [ ] Confirm `02_Data_Cleaning.ipynb` has been run end-to-end so the correlation and freight-cost cells show real output, not blank cells
-- [ ] Add your `.pbix` file to `/dashboards`
-
----
 *Portfolio project — dataset is Olist's public Brazilian e-commerce data, not a live business.*
