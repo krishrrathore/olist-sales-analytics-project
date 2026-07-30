@@ -28,10 +28,10 @@ The analysis moves through three layers, each building on the last:
 
 ### 1. Data Cleaning & EDA (`/python`)
 
-- Loaded 9 raw CSVs (~1.45M rows), validated grain at every merge (order → order_items → products → reviews), and documented every row-count change.
+- Loaded 9 raw CSVs (1,550,922 rows total), filtered 99,441 raw orders down to 96,478 delivered orders (dropping 2,963 non-delivered/cancelled), then joined to order-item grain (110,197 rows) — validating zero row duplication at each merge (order → order_items → products → reviews).
 - Engineered delivery features: `late_deliveries`, `delivery_time_days`, `seller_processing_days`, `shipping_time_days`.
 - Ran a **point-biserial correlation** between delivery lateness and review score — this isn't just a bar chart association, it's a tested hypothesis (p < 0.05).
-- Identified the worst-performing sellers and categories by combining late-delivery rate with review score, not either metric alone.
+- Identified the worst-performing sellers and categories by combining late-delivery rate with review score, not either metric alone: 2 of 804 sellers with ≥20 orders show both a >20% late-delivery rate and an average review below 3.0, and `office_furniture` surfaces as the lowest-rated category with real volume (avg review 3.52 across 1,254 orders — the lowest of any category with ≥50 orders).
 
 ### 2. SQL Business Analysis (`/sql`)
 
@@ -52,7 +52,7 @@ Three dashboards, each built for a different stakeholder — not three views of 
 
 *All figures below are consistent across the SQL layer and the Power BI dashboards (revenue = `SUM(order_items.price)` on delivered orders only).*
 
-1. **Growth**: monthly revenue grew steadily through 2017, peaking around Nov 2017 (R$987K, likely Black Friday), stabilizing at R$850K–970K/month through mid-2018.
+1. **Growth**: monthly revenue grew from R$112K (Jan 2017) to a peak of R$988K (Nov 2017, likely Black Friday) — roughly an 8.8x increase over 11 months — before stabilizing at R$826K–978K/month through mid-2018 (Jan–Aug 2018).
 2. **Delivery drives satisfaction, provably**: on-time orders average 4.29 stars vs 2.57 for late ones — and this relationship is statistically significant, not just a visual pattern.
 3. **Retention is a real gap**: 3% repeat purchase rate across 93,358 customers with a delivered order.
 4. **Delivery is regionally unequal**: RR, AP, AM, AL, PA take 2–3x longer than the fastest states — a logistics gap outside the Southeast.
@@ -85,7 +85,7 @@ Three dashboards, each built for a different stakeholder — not three views of 
 
 1. **Fix delivery speed in underserved states** (RR, AP, AM, AL, PA). A 2–3x delivery gap versus the Southeast is a clear satisfaction risk and a likely churn driver in those regions.
 2. **Build a retention play.** With only ~3% of customers returning, even a modest lift — say to 5% — would meaningfully grow repeat revenue without acquiring a single new customer. Start with a post-delivery loyalty nudge for medium/high-value first-time buyers.
-3. **Investigate office furniture fulfillment and quality.** It's the lowest-rated category with real order volume behind it — worth a root-cause check, not just a delivery-speed fix.
+3. **Investigate office furniture fulfillment and quality.** It's the lowest-rated category with real order volume behind it (avg review 3.52 across 1,254 orders — the lowest of any category with ≥50 orders) — worth a root-cause check, not just a delivery-speed fix.
 4. **Reduce seller concentration risk.** With 67% of revenue from the top 10% of sellers, losing a handful of top performers would meaningfully hurt revenue. A seller retention/support program for that tier is worth the investment.
 5. **Reassess freight pricing for bulky categories** (furniture, diapers/hygiene) where shipping cost consumes 30%+ of item price — this likely suppresses conversion in those categories specifically.
 
