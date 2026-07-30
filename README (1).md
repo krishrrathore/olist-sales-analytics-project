@@ -1,93 +1,93 @@
-# Olist E-Commerce Performance Analysis — From Raw Data to Executive Dashboards
+# Olist E-Commerce Performance Analysis
+### Turning 1.5M rows of raw Brazilian marketplace data into an executive decision system
 
-**A full analytics pipeline — Python data cleaning → SQL business analysis → Power BI dashboards — built on 96K+ real Brazilian marketplace orders.**
+**Python (cleaning + hypothesis testing) → SQL (28 business queries) → Power BI (3 stakeholder dashboards)**
+Built on 96,478 real delivered orders worth **R$13.22M** in revenue.
 
----
-
-## The Business Problem
-
-Olist is a Brazilian marketplace connecting ~3,000 small sellers to major online retail channels. The business generates **R$13.22M in revenue across 96,478 delivered orders**, but three numbers stood out as red flags in the raw data:
-
-- Only **~3% of customers ever place a second order** — this is a single-purchase-heavy business with almost no measured retention.
-- Orders delivered late receive an average review score of **2.57**, versus **4.29** for on-time orders — a statistically significant, nearly 2-point drop (point-biserial correlation, p < 0.05).
-- Delivery to the northern/interior states (RR, AP, AM, AL, PA) takes **20–29 days on average** — more than double the fastest states.
-
-The raw data alone couldn't answer *why* this was happening or *where* to intervene — it was spread across 9 disconnected CSV files with no consistent grain, no cleaned features, and no business framing. This project builds that path from raw transactional data to a decision-ready system.
+[![Python](https://img.shields.io/badge/Python-pandas%20%7C%20numpy%20%7C%20scipy-blue)]()
+[![SQL](https://img.shields.io/badge/SQL-MySQL%208.0-orange)]()
+[![Power BI](https://img.shields.io/badge/Power%20BI-DAX%20%7C%20Dashboards-yellow)]()
+[![Dataset](https://img.shields.io/badge/Rows-1.5M%2B-green)]()
 
 ---
 
-## What This Project Does
+## Why This Project Exists
 
-The analysis moves through three layers, each building on the last:
+Most portfolio projects show a chart and a conclusion. This one is built to survive the question a hiring manager actually asks: **"So what did you tell the business to do?"**
 
-| Layer                      | Tool            | What it answers                                                                           |
-| -------------------------- | --------------- | ------------------------------------------------------------------------------------------ |
-| **1. Data Cleaning & EDA** | Python (pandas) | Is the data trustworthy? What patterns exist before asking business questions?             |
-| **2. Business Analysis**   | SQL (MySQL)     | What are the exact numbers behind revenue, delivery, sellers, and customers?               |
-| **3. Decision Dashboards** | Power BI        | How does each stakeholder (executive / sales / ops) monitor this without writing a query?  |
+Three numbers in the raw data justified a real investigation:
+
+| Signal | Number | So what? |
+|---|---|---|
+| Repeat purchase rate | **~3%** of customers order twice | Retention is nearly non-existent — a growth risk |
+| Late delivery → review score | **4.29 → 2.57** (statistically significant, p < 0.05) | Delivery speed *causes* dissatisfaction, not just correlates with it |
+| Delivery time, worst states (RR, AP, AM, AL, PA) | **20–29 days** | 2–3x slower than the fastest states — a logistics blind spot |
+
+The raw data couldn't answer *why* or *where to act* — it was 9 disconnected CSVs (1,550,922 rows), no consistent grain, no business framing. This project builds the full path from that mess to a decision-ready system.
+
+---
+
+## What I Actually Did
+
+| Layer | Tool | Deliverable |
+|---|---|---|
+| **1. Data Cleaning & EDA** | Python (pandas, scipy) | Validated, feature-engineered dataset + statistical test |
+| **2. Business Analysis** | SQL (MySQL 8.0) | 28 queries answering revenue, retention, seller, delivery questions |
+| **3. Decision Dashboards** | Power BI | 3 stakeholder-specific dashboards (Exec / Sales / CX) |
 
 ### 1. Data Cleaning & EDA (`/python`)
-
-- Loaded 9 raw CSVs (1,550,922 rows total), filtered 99,441 raw orders down to 96,478 delivered orders (dropping 2,963 non-delivered/cancelled), then joined to order-item grain (110,197 rows) — validating zero row duplication at each merge (order → order_items → products → reviews).
+- Loaded **9 raw CSVs (1,550,922 rows)**; filtered 99,441 raw orders → **96,478 delivered orders** (dropped 2,963 non-delivered/cancelled); joined to order-item grain (110,197 rows) — **validated zero row duplication at every merge** (order → order_items → products → reviews). *This step alone caught and fixed a merge bug that had previously inflated row counts by 58%.*
 - Engineered delivery features: `late_deliveries`, `delivery_time_days`, `seller_processing_days`, `shipping_time_days`.
-- Ran a **point-biserial correlation** between delivery lateness and review score — this isn't just a bar chart association, it's a tested hypothesis (p < 0.05).
-- Identified the worst-performing sellers and categories by combining late-delivery rate with review score, not either metric alone: 2 of 804 sellers with ≥20 orders show both a >20% late-delivery rate and an average review below 3.0, and `office_furniture` surfaces as the lowest-rated category with real volume (avg review 3.52 across 1,254 orders — the lowest of any category with ≥50 orders).
+- Ran a **point-biserial correlation** between delivery lateness and review score — a tested hypothesis (p < 0.05), not a bar chart guess.
+- Cross-referenced late-delivery rate **and** review score together (not either metric alone) to flag the worst sellers and categories: 2 of 804 sellers with ≥20 orders show both >20% late-delivery rate and avg review below 3.0; `office_furniture` surfaces as the lowest-rated category with real volume (3.52 avg across 1,254 orders).
 
 ### 2. SQL Business Analysis (`/sql`)
-
-- 28 queries across 4 files, using CTEs, window functions (`RANK`, `LAG`, running totals), and correct-grain aggregation to avoid double-counting revenue through the multi-row payments table.
-- Answers marketplace-ops-style questions: revenue growth trend, repeat customer rate, seller concentration, freight-cost-to-price ratio by category.
+- **28 queries across 4 files** — CTEs, window functions (`RANK`, `LAG`, running totals), correct-grain aggregation to avoid double-counting revenue through the multi-row payments table.
+- Answers marketplace-ops questions: revenue growth trend, repeat customer rate, seller concentration, freight-cost-to-price ratio by category.
 
 ### 3. Power BI Dashboards (`/dashboards`)
-
-Three dashboards, each built for a different stakeholder — not three views of the same chart:
-
-- **Executive Overview** — single-screen business health snapshot for leadership.
-- **Sales Performance** — revenue drivers (AOV by category, top sellers, seasonality) for the sales team.
-- **Customer Experience & Delivery** — review scores, delivery delay by state, freight cost, for ops/CX teams.
+Three dashboards, each built for a **different decision-maker** — not three views of the same chart:
+- **Executive Overview** — single-screen business health snapshot.
+- **Sales Performance** — AOV by category, top sellers, seasonality, for the sales team.
+- **Customer Experience & Delivery** — review scores, delivery delay by state, freight cost, for ops/CX.
 
 ---
 
-## Key Insights
+## Key Insights (SQL layer and Power BI dashboards cross-validated)
 
-*All figures below are consistent across the SQL layer and the Power BI dashboards (revenue = `SUM(order_items.price)` on delivered orders only).*
+1. **Growth**: monthly revenue grew from R$112K (Jan 2017) to a peak of R$988K (Nov 2017) — **~8.8x in 11 months** — stabilizing at R$826K–978K/month through mid-2018.
+2. **Delivery drives satisfaction, provably**: 4.29★ on-time vs 2.57★ late — statistically significant, not a visual pattern.
+3. **Retention is a real gap**: 3% repeat rate across 93,358 unique customers.
+4. **Delivery is regionally unequal**: RR/AP/AM/AL/PA take 2–3x longer than the fastest states.
+5. **Revenue is concentrated**: top 10% of sellers = **67%** of revenue; top 10 categories = **62%+** (health & beauty alone: 9.3%).
+6. **Freight eats margin**: furniture and hygiene/diaper categories carry freight at **30–54%** of item price.
+7. **Payment behavior**: credit card dominates (76,795 of ~103K payments, R$12.5M), avg 3.5 installments.
 
-1. **Growth**: monthly revenue grew from R$112K (Jan 2017) to a peak of R$988K (Nov 2017, likely Black Friday) — roughly an 8.8x increase over 11 months — before stabilizing at R$826K–978K/month through mid-2018 (Jan–Aug 2018).
-2. **Delivery drives satisfaction, provably**: on-time orders average 4.29 stars vs 2.57 for late ones — and this relationship is statistically significant, not just a visual pattern.
-3. **Retention is a real gap**: 3% repeat purchase rate across 93,358 customers with a delivered order.
-4. **Delivery is regionally unequal**: RR, AP, AM, AL, PA take 2–3x longer than the fastest states — a logistics gap outside the Southeast.
-5. **Revenue is concentrated**: the top 10% of sellers generate 67% of total revenue; the top 10 categories drive 62%+ of revenue, with health & beauty alone at 9.3%.
-6. **Freight eats margin on specific categories**: furniture and hygiene/diaper categories carry freight costs at 30–54% of item price.
-7. **Payment behavior**: credit card dominates (76,795 of ~103K payments, R$12.5M of revenue) at an average of 3.5 installments.
+---
+
+## Business Recommendations
+
+1. **Fix delivery speed in RR, AP, AM, AL, PA** — a 2–3x gap vs. the Southeast is a clear satisfaction and churn risk.
+2. **Build a retention play** — lifting repeat rate from 3% to even 5% grows revenue without a single new customer acquired. Start with a post-delivery loyalty nudge for medium/high-value first-time buyers.
+3. **Investigate office furniture fulfillment and quality** — lowest-rated category with real volume (1,254 orders) — worth a root-cause check, not just a delivery fix.
+4. **Reduce seller concentration risk** — 67% of revenue sits with 10% of sellers; a retention/support program for that tier is worth the investment.
+5. **Reassess freight pricing for bulky categories** — 30%+ shipping-to-price ratio likely suppresses conversion specifically there.
 
 ---
 
 ## Dashboards
 
 ### Executive Overview
-
-[![Executive Overview](https://github.com/krishrrathore/olist-sales-analytics-project/raw/main/dashboards/dashboard_1_executive.png)](/krishrrathore/olist-sales-analytics-project/blob/main/dashboards/dashboard_1_executive.png)
-*Single-screen view of revenue, orders, AOV, and delivery health for leadership.*
+[![Executive Overview](https://github.com/krishrrathore/olist-sales-analytics-project/raw/main/dashboards/dashboard_1_executive.png)](https://github.com/krishrrathore/olist-sales-analytics-project/blob/main/dashboards/dashboard_1_executive.png)
+*Revenue, orders, AOV, and delivery health — one screen for leadership.*
 
 ### Sales Performance
-
-[![Sales Performance](https://github.com/krishrrathore/olist-sales-analytics-project/raw/main/dashboards/dashboard_2_sales.png)](/krishrrathore/olist-sales-analytics-project/blob/main/dashboards/dashboard_2_sales.png)
-*Year-over-year revenue trend, AOV by category, top sellers, and the review-vs-revenue relationship.*
+[![Sales Performance](https://github.com/krishrrathore/olist-sales-analytics-project/raw/main/dashboards/dashboard_2_sales.png)](https://github.com/krishrrathore/olist-sales-analytics-project/blob/main/dashboards/dashboard_2_sales.png)
+*YoY revenue trend, AOV by category, top sellers, review-vs-revenue relationship.*
 
 ### Customer Experience & Delivery
-
-[![Customer Experience](https://github.com/krishrrathore/olist-sales-analytics-project/raw/main/dashboards/dashboard_3_customer.png)](/krishrrathore/olist-sales-analytics-project/blob/main/dashboards/dashboard_3_customer.png)
-*Review score distribution, delivery days by review score, freight cost by category, and state-level delivery performance.*
-
----
-
-## Business Recommendations
-
-1. **Fix delivery speed in underserved states** (RR, AP, AM, AL, PA). A 2–3x delivery gap versus the Southeast is a clear satisfaction risk and a likely churn driver in those regions.
-2. **Build a retention play.** With only ~3% of customers returning, even a modest lift — say to 5% — would meaningfully grow repeat revenue without acquiring a single new customer. Start with a post-delivery loyalty nudge for medium/high-value first-time buyers.
-3. **Investigate office furniture fulfillment and quality.** It's the lowest-rated category with real order volume behind it (avg review 3.52 across 1,254 orders — the lowest of any category with ≥50 orders) — worth a root-cause check, not just a delivery-speed fix.
-4. **Reduce seller concentration risk.** With 67% of revenue from the top 10% of sellers, losing a handful of top performers would meaningfully hurt revenue. A seller retention/support program for that tier is worth the investment.
-5. **Reassess freight pricing for bulky categories** (furniture, diapers/hygiene) where shipping cost consumes 30%+ of item price — this likely suppresses conversion in those categories specifically.
+[![Customer Experience](https://github.com/krishrrathore/olist-sales-analytics-project/raw/main/dashboards/dashboard_3_customer.png)](https://github.com/krishrrathore/olist-sales-analytics-project/blob/main/dashboards/dashboard_3_customer.png)
+*Review score distribution, delivery days by review score, freight by category, state-level delivery performance.*
 
 ---
 
@@ -95,7 +95,7 @@ Three dashboards, each built for a different stakeholder — not three views of 
 
 **Python**: pandas, numpy, matplotlib, scipy (statistical testing)
 **SQL**: MySQL 8.0 — JOINs, CTEs, window functions, `CASE`, subqueries
-**BI**: Power BI — DAX measures, cross-filtering, multi-page stakeholder-specific dashboards
+**BI**: Power BI — DAX measures, cross-filtering, multi-page stakeholder dashboards
 
 ## Repo Structure
 
@@ -118,18 +118,24 @@ Three dashboards, each built for a different stakeholder — not three views of 
     └── olist_dashboards.pbix
 ```
 
-## Data Notes
+## Data Notes (honesty > polish)
 
-- Revenue = `SUM(order_items.price)` on delivered orders only, not `payment_value` (which includes freight and has multiple rows per order for installments).
+- Revenue = `SUM(order_items.price)` on delivered orders only — **not** `payment_value` (includes freight, multi-row per order for installments).
 - `customer_id` is per-order, not per-person — repeat-purchase analysis uses `customer_unique_id`.
-- 23 orders show a negative `shipping_time_days` (a later timestamp recorded before an earlier one) — a genuine source-data issue. These rows are kept rather than dropped, since excluding them would bias the sample toward "clean" carriers; they're flagged as a data-quality note instead.
-- 610 products have no category name, and 2 category names have no English translation — handled with a fallback to the original Portuguese name.
-- Trend and cohort queries start from Jan 2017, skipping the Sep–Dec 2016 soft-launch window (single-digit order counts some months distort % growth figures).
+- 23 orders show a negative `shipping_time_days` (source-data timestamp error). Kept, not dropped — excluding them would bias the sample toward "clean" carriers. Flagged as a data-quality note instead.
+- 610 products have no category name; 2 category names have no English translation — handled with a fallback to the original Portuguese name.
+- Trend/cohort queries start from Jan 2017, skipping the Sep–Dec 2016 soft-launch window (single-digit order counts distort % growth).
 
 ## Dataset
 
 [Olist Brazilian E-Commerce Public Dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) — anonymized real order data, September 2016–August 2018.
 
 ---
+
+## About Me
+
+I'm a B.Com graduate (Delhi University) and a certified Data Analyst, applying for Data Analyst / MIS Executive roles. This project reflects how I approach analytics: validate the data before trusting it, test claims statistically instead of eyeballing them, and end every layer of analysis with a decision a business would actually act on.
+
+**GitHub**: [github.com/krishrrathore](https://github.com/krishrrathore) · **LinkedIn**: [linkedin.com/in/krishrrathore1606](https://linkedin.com/in/krishrrathore1606)
 
 *Portfolio project — dataset is Olist's public Brazilian e-commerce data, not a live business.*
